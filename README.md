@@ -33,7 +33,7 @@ Network Playground is a professional educational web app for teaching Computer N
 
 ## Getting Started
 
-Install dependencies:
+Install dependencies locally:
 
 ```bash
 npm install
@@ -67,6 +67,42 @@ Preview production build:
 
 ```bash
 npm run preview
+```
+
+## GitHub Pages Deploy
+
+This project is configured for GitHub Pages under the repository name
+`network-playground`.
+
+The Vite `base` path is set to:
+
+```ts
+base: '/network-playground/';
+```
+
+Automatic deployment is handled by GitHub Actions in
+`.github/workflows/deploy.yml`.
+
+On every push to the `main` branch, the workflow will:
+
+1. Check out the repository.
+2. Set up Node.js 20.
+3. Install dependencies with `npm ci`.
+4. Build the application with `npm run build`.
+5. Upload the `dist` folder as a GitHub Pages artifact.
+6. Publish the site automatically to GitHub Pages.
+
+To enable the deployment in GitHub:
+
+1. Open the repository settings.
+2. Go to **Pages**.
+3. Set **Build and deployment** to **GitHub Actions**.
+4. Push to `main`.
+
+After deployment, the app will be available at:
+
+```text
+https://<your-github-user>.github.io/network-playground/
 ```
 
 ## Project Structure
