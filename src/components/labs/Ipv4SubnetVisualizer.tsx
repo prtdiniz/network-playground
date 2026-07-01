@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   GitCompareArrows,
   GraduationCap,
+  Lightbulb,
   PlayCircle,
   UserRound,
 } from 'lucide-react';
@@ -15,9 +16,11 @@ import { usePrevious } from '../../hooks/usePrevious';
 import { Button } from '../ui/Button';
 import { Field } from '../ui/Field';
 import { Badge } from '../ui/Badge';
+import { useLearningSession } from '../../hooks/useLearningSession';
 import { AddressSpaceVisualization } from './AddressSpaceVisualization';
 import { BinaryAddressView } from './BinaryAddressView';
 import { ExplanationPanel } from './ExplanationPanel';
+import { LearningModePanel } from './LearningModePanel';
 import { MetricTile } from './MetricTile';
 import { QuickExperiments } from './QuickExperiments';
 import { SubnetComparisonPanel } from './SubnetComparisonPanel';
@@ -31,6 +34,7 @@ export function Ipv4SubnetVisualizer() {
   const [showStudentSolution, setShowStudentSolution] = useState(false);
   const [showComparison, setShowComparison] = useState(false);
   const previousCidr = usePrevious(cidr);
+  const learningSession = useLearningSession();
 
   const ipValidation = validateIpv4(ip);
   const cidrError = validateCidr(cidr);
@@ -48,6 +52,15 @@ export function Ipv4SubnetVisualizer() {
   function handleModeChange(nextTeacherMode: boolean) {
     setTeacherMode(nextTeacherMode);
     setShowStudentSolution(false);
+  }
+
+  function handleLearningModeToggle() {
+    if (learningSession.active) {
+      learningSession.stopLearningMode();
+      return;
+    }
+
+    learningSession.startLearningMode();
   }
 
   function handleCidrChange(nextCidr: number) {
@@ -90,6 +103,15 @@ export function Ipv4SubnetVisualizer() {
             variant={!teacherMode ? 'primary' : 'ghost'}
           >
             Modo Aluno
+          </Button>
+          <Button
+            aria-pressed={learningSession.active}
+            className="min-h-9 px-3"
+            icon={<Lightbulb size={16} />}
+            onClick={handleLearningModeToggle}
+            variant={learningSession.active ? 'primary' : 'ghost'}
+          >
+            Learning Mode
           </Button>
         </div>
       </div>
@@ -155,6 +177,18 @@ export function Ipv4SubnetVisualizer() {
                 key={result.ip}
                 transition={{ duration: 0.25 }}
               >
+                <AnimatePresence>
+                  {learningSession.active ? (
+                    <LearningModePanel
+                      currentCidr={cidr}
+                      onSelectCidr={handleCidrChange}
+                      result={result}
+                      session={learningSession}
+                      tutorExtension={{ enabled: false }}
+                    />
+                  ) : null}
+                </AnimatePresence>
+
                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                   <MetricTile
                     label="Network ID"
