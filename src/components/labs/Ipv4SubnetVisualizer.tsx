@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  BrainCircuit,
   GitCompareArrows,
   GraduationCap,
   Lightbulb,
@@ -19,6 +20,7 @@ import { Badge } from '../ui/Badge';
 import { useLearningSession } from '../../hooks/useLearningSession';
 import { AddressSpaceVisualization } from './AddressSpaceVisualization';
 import { BinaryAddressView } from './BinaryAddressView';
+import { ChallengeEnginePanel } from './ChallengeEnginePanel';
 import { ExplanationPanel } from './ExplanationPanel';
 import { LearningModePanel } from './LearningModePanel';
 import { MetricTile } from './MetricTile';
@@ -33,6 +35,7 @@ export function Ipv4SubnetVisualizer() {
   const [teacherMode, setTeacherMode] = useState(true);
   const [showStudentSolution, setShowStudentSolution] = useState(false);
   const [showComparison, setShowComparison] = useState(false);
+  const [challengeMode, setChallengeMode] = useState(false);
   const previousCidr = usePrevious(cidr);
   const learningSession = useLearningSession();
 
@@ -113,6 +116,15 @@ export function Ipv4SubnetVisualizer() {
           >
             Learning Mode
           </Button>
+          <Button
+            aria-pressed={challengeMode}
+            className="min-h-9 px-3"
+            icon={<BrainCircuit size={16} />}
+            onClick={() => setChallengeMode((current) => !current)}
+            variant={challengeMode ? 'primary' : 'ghost'}
+          >
+            Challenges
+          </Button>
         </div>
       </div>
 
@@ -187,6 +199,10 @@ export function Ipv4SubnetVisualizer() {
                       tutorExtension={{ enabled: false }}
                     />
                   ) : null}
+                </AnimatePresence>
+
+                <AnimatePresence>
+                  {challengeMode ? <ChallengeEnginePanel /> : null}
                 </AnimatePresence>
 
                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
