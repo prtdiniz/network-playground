@@ -1,10 +1,12 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { BookOpen, Eye, GraduationCap } from 'lucide-react';
 import type { SubnetResult } from '../../types/subnet';
+import { buildSmartExplanation } from '../../utils/subnetVisualLearning';
 import { Button } from '../ui/Button';
 
 type ExplanationPanelProps = {
   result: SubnetResult;
+  previousCidr?: number;
   teacherMode: boolean;
   showStudentSolution: boolean;
   onShowStudentSolution: () => void;
@@ -12,11 +14,13 @@ type ExplanationPanelProps = {
 
 export function ExplanationPanel({
   result,
+  previousCidr,
   teacherMode,
   showStudentSolution,
   onShowStudentSolution,
 }: ExplanationPanelProps) {
   const canShowDetails = teacherMode || showStudentSolution;
+  const explanationItems = buildSmartExplanation(result, previousCidr);
 
   return (
     <aside className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/[0.06] lg:sticky lg:top-28">
@@ -28,8 +32,8 @@ export function ExplanationPanel({
           <h3 className="font-semibold">Explicacao</h3>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             {teacherMode
-              ? 'Modo Professor exibe todas as respostas.'
-              : 'Modo Aluno libera a solucao sob demanda.'}
+              ? `Professor acompanha a mudanca para /${result.cidr}.`
+              : `Aluno pratica /${result.cidr} antes de revelar a solucao.`}
           </p>
         </div>
       </div>
@@ -55,22 +59,13 @@ export function ExplanationPanel({
             key="details"
             transition={{ duration: 0.22 }}
           >
-            <ExplanationItem
-              label="Bits emprestados"
-              value={result.explanation.borrowedBits}
-            />
-            <ExplanationItem
-              label="Calculo das sub-redes"
-              value={result.explanation.subnetCalculation}
-            />
-            <ExplanationItem
-              label="Calculo dos hosts"
-              value={result.explanation.hostCalculation}
-            />
-            <ExplanationItem
-              label="Em linguagem simples"
-              value={result.explanation.simpleExplanation}
-            />
+            {explanationItems.map((item, index) => (
+              <ExplanationItem
+                key={`${result.cidr}-${index}-${item}`}
+                label={`Passo ${index + 1}`}
+                value={item}
+              />
+            ))}
             {result.warnings.map((warning) => (
               <div
                 className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-300/20 dark:bg-amber-300/10 dark:text-amber-100"

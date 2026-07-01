@@ -1,23 +1,36 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { GraduationCap, PlayCircle, UserRound } from 'lucide-react';
+import {
+  GitCompareArrows,
+  GraduationCap,
+  PlayCircle,
+  UserRound,
+} from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
   calculateSubnet,
   validateCidr,
   validateIpv4,
 } from '../../services/ipv4Subnetting';
+import { usePrevious } from '../../hooks/usePrevious';
 import { Button } from '../ui/Button';
 import { Field } from '../ui/Field';
 import { Badge } from '../ui/Badge';
+import { AddressSpaceVisualization } from './AddressSpaceVisualization';
 import { BinaryAddressView } from './BinaryAddressView';
 import { ExplanationPanel } from './ExplanationPanel';
 import { MetricTile } from './MetricTile';
+import { QuickExperiments } from './QuickExperiments';
+import { SubnetComparisonPanel } from './SubnetComparisonPanel';
+import { SubnetTimeline } from './SubnetTimeline';
+import { SubnetTreePanel } from './SubnetTreePanel';
 
 export function Ipv4SubnetVisualizer() {
   const [ip, setIp] = useState('192.168.10.34');
   const [cidr, setCidr] = useState(26);
   const [teacherMode, setTeacherMode] = useState(true);
   const [showStudentSolution, setShowStudentSolution] = useState(false);
+  const [showComparison, setShowComparison] = useState(false);
+  const previousCidr = usePrevious(cidr);
 
   const ipValidation = validateIpv4(ip);
   const cidrError = validateCidr(cidr);
@@ -34,6 +47,11 @@ export function Ipv4SubnetVisualizer() {
 
   function handleModeChange(nextTeacherMode: boolean) {
     setTeacherMode(nextTeacherMode);
+    setShowStudentSolution(false);
+  }
+
+  function handleCidrChange(nextCidr: number) {
+    setCidr(nextCidr);
     setShowStudentSolution(false);
   }
 
@@ -92,7 +110,7 @@ export function Ipv4SubnetVisualizer() {
               label="Campo CIDR"
               max={32}
               min={0}
-              onChange={(event) => setCidr(Number(event.target.value))}
+              onChange={(event) => handleCidrChange(Number(event.target.value))}
               type="number"
               value={cidr}
             />
@@ -113,12 +131,19 @@ export function Ipv4SubnetVisualizer() {
                 id="cidr-slider"
                 max={32}
                 min={0}
-                onChange={(event) => setCidr(Number(event.target.value))}
+                onChange={(event) =>
+                  handleCidrChange(Number(event.target.value))
+                }
                 type="range"
                 value={cidr}
               />
             </div>
           </div>
+
+          <QuickExperiments
+            currentCidr={cidr}
+            onSelectCidr={handleCidrChange}
+          />
 
           <AnimatePresence mode="wait">
             {result ? (
@@ -127,7 +152,7 @@ export function Ipv4SubnetVisualizer() {
                 className="space-y-5"
                 exit={{ opacity: 0, y: -10 }}
                 initial={{ opacity: 0, y: 10 }}
-                key={`${result.ip}-${result.cidr}`}
+                key={result.ip}
                 transition={{ duration: 0.25 }}
               >
                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -201,18 +226,29 @@ export function Ipv4SubnetVisualizer() {
                 </div>
 
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/[0.04]">
-                  <div className="mb-4 flex items-center gap-2">
-                    <PlayCircle
-                      className="text-blue-600 dark:text-blue-300"
-                      size={19}
-                    />
-                    <h3 className="font-semibold">Emprestimo de bits</h3>
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      <PlayCircle
+                        className="text-blue-600 dark:text-blue-300"
+                        size={19}
+                      />
+                      <h3 className="font-semibold">Emprestimo de bits</h3>
+                    </div>
+                    <Button
+                      className="min-h-9 px-3"
+                      icon={<GitCompareArrows size={16} />}
+                      onClick={() => setShowComparison((current) => !current)}
+                      type="button"
+                      variant={showComparison ? 'primary' : 'secondary'}
+                    >
+                      Comparar
+                    </Button>
                   </div>
                   <div className="h-3 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
                     <motion.div
                       animate={{ width: `${(result.cidr / 32) * 100}%` }}
-                      className="h-full rounded-full bg-gradient-to-r from-blue-500 to-violet-500"
-                      transition={{ duration: 0.35, ease: 'easeOut' }}
+                      className="h-full rounded-full bg-gradient-to-r from-blue-500 to-emerald-500"
+                      transition={{ duration: 0.5, ease: 'easeOut' }}
                     />
                   </div>
                   <div className="mt-3 flex flex-wrap justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
@@ -222,9 +258,29 @@ export function Ipv4SubnetVisualizer() {
                   </div>
                 </div>
 
+                <AnimatePresence>
+                  {showComparison ? (
+                    <SubnetComparisonPanel
+                      hideAnswers={hidden}
+                      result={result}
+                    />
+                  ) : null}
+                </AnimatePresence>
+
+                <AddressSpaceVisualization
+                  hideAnswers={hidden}
+                  result={result}
+                />
+
+                <div className="grid gap-5 xl:grid-cols-2">
+                  <SubnetTreePanel result={result} />
+                  <SubnetTimeline previousCidr={previousCidr} result={result} />
+                </div>
+
                 <BinaryAddressView
                   cidr={result.cidr}
                   octets={result.binaryAddress}
+                  previousCidr={previousCidr}
                 />
               </motion.div>
             ) : (
@@ -245,6 +301,7 @@ export function Ipv4SubnetVisualizer() {
         {result ? (
           <ExplanationPanel
             onShowStudentSolution={() => setShowStudentSolution(true)}
+            previousCidr={previousCidr}
             result={result}
             showStudentSolution={showStudentSolution}
             teacherMode={teacherMode}
