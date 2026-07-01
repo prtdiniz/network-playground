@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { BookOpen, Eye, GraduationCap } from 'lucide-react';
 import type { SubnetResult } from '../../types/subnet';
 import { buildSmartExplanation } from '../../utils/subnetVisualLearning';
+import { subnetUpdateDelays } from '../../utils/motion';
 import { Button } from '../ui/Button';
 
 type ExplanationPanelProps = {
@@ -23,7 +24,12 @@ export function ExplanationPanel({
   const explanationItems = buildSmartExplanation(result, previousCidr);
 
   return (
-    <aside className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/[0.06] lg:sticky lg:top-28">
+    <motion.aside
+      animate={{ opacity: 1, x: 0 }}
+      className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/[0.06] lg:sticky lg:top-28"
+      initial={{ opacity: 0, x: 10 }}
+      transition={{ duration: 0.28, delay: subnetUpdateDelays.explanation }}
+    >
       <div className="mb-5 flex items-start gap-3">
         <div className="grid h-10 w-10 place-items-center rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-400/10 dark:text-blue-200">
           {teacherMode ? <GraduationCap size={20} /> : <BookOpen size={20} />}
@@ -57,7 +63,10 @@ export function ExplanationPanel({
             exit={{ opacity: 0, y: -8 }}
             initial={{ opacity: 0, y: 8 }}
             key="details"
-            transition={{ duration: 0.22 }}
+            transition={{
+              duration: 0.22,
+              delay: subnetUpdateDelays.explanation,
+            }}
           >
             {explanationItems.map((item, index) => (
               <ExplanationItem
@@ -89,7 +98,7 @@ export function ExplanationPanel({
           </motion.div>
         )}
       </AnimatePresence>
-    </aside>
+    </motion.aside>
   );
 }
 

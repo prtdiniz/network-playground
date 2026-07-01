@@ -1,11 +1,13 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { motion, type HTMLMotionProps } from 'framer-motion';
 import { cn } from '../../utils/cn';
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost';
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+type ButtonProps = Omit<HTMLMotionProps<'button'>, 'children'> & {
   variant?: ButtonVariant;
   icon?: ReactNode;
+  children?: ReactNode;
 };
 
 const variants: Record<ButtonVariant, string> = {
@@ -25,9 +27,11 @@ export function Button({
   ...props
 }: ButtonProps) {
   return (
-    <button
+    <motion.button
+      whileHover={{ scale: props.disabled ? 1 : 1.015 }}
+      whileTap={{ scale: props.disabled ? 1 : 0.985 }}
       className={cn(
-        'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 dark:focus:ring-offset-slate-950',
+        'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 dark:focus-visible:ring-offset-slate-950',
         variants[variant],
         className,
       )}
@@ -35,6 +39,6 @@ export function Button({
     >
       {icon}
       {children}
-    </button>
+    </motion.button>
   );
 }
